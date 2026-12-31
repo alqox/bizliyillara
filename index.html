@@ -163,16 +163,33 @@ h2{font-size:clamp(30px,6vw,42px);font-weight:700;line-height:1.1}
  100%{transform:none}
 }
 dialog[open].gift-album:not(.unwrapping){animation:none}
-dialog[open].unwrapping{animation:fromGift 4.2s both}
-dialog.unwrapping::backdrop{animation:dimScene 4.2s both}
+dialog[open].unwrapping{animation:fromGift 5.2s both}
+dialog.unwrapping::backdrop{animation:dimScene 5.2s both}
 dialog.unwrapping #photo{animation:none}
-@keyframes dimScene{0%,15%{background:transparent;backdrop-filter:none}100%{background:#030913d9;backdrop-filter:blur(8px)}}
+@keyframes dimScene{0%,12.115%{background:transparent;backdrop-filter:none}100%{background:#030913d9;backdrop-filter:blur(8px)}}
 @keyframes fromGift{
- 0%,7%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.012);animation-timing-function:ease-out}
- 11%{opacity:1}
- 15%{transform:translate(var(--dx),calc(var(--dy) - var(--lift))) scale(var(--small)) rotate(-5deg);animation-timing-function:cubic-bezier(.15,.61,.28,1)}
+ 0%,5.654%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.012);animation-timing-function:ease-out}
+ 8.885%{opacity:1}
+ 12.115%{transform:translate(var(--dx),calc(var(--dy) - var(--lift))) scale(var(--small)) rotate(-5deg);animation-timing-function:cubic-bezier(.117,.61,.219,1)}
  100%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg)}
 }
+.letter.central{width:min(8.4%,clamp(32px,7svh,76px));filter:drop-shadow(0 0 7px #ffcb7399) drop-shadow(0 3px 4px #351009)}
+.central .paper{border-color:#ffdf93}
+.central .paper:after{background:linear-gradient(145deg,#fff9eb,#f0d4a4)}
+.central .wax{width:34%;color:#ffe8a8;background:radial-gradient(circle at 30% 20%,#ef5461,#991127 70%)}
+.central .wax:after{content:"♥"}
+#quote:not([hidden]){margin:1em auto;max-width:34ch;font-size:clamp(23px,4vw,30px);line-height:1.32}
+.letter:focus,.letter:focus-visible{outline:none;box-shadow:none}
+.letter{-webkit-tap-highlight-color:transparent}
+.keyboard-nav .letter:focus-visible .paper{filter:drop-shadow(0 0 6px #ffe195) brightness(1.23)}
+.letter.opening .paper{overflow:visible;animation:mailLift 1.35s both}
+.letter.opening .paper:after{transform-origin:top;animation:flap 1.35s both}
+.letter.opening .wax{animation:seal 1.35s both}
+@keyframes mailLift{0%,100%{transform:rotate(var(--tilt))}25%,65%{transform:translateY(-8%) scale(1.12);filter:drop-shadow(0 0 9px #ffe89f)}}
+@keyframes flap{0%,100%{transform:perspective(120px) rotateX(0)}26%,70%{transform:perspective(120px) rotateX(175deg)}}
+@keyframes seal{0%,100%{opacity:1}12%,80%{opacity:0}}
+dialog.no-heading{padding-top:55px}
+@media(max-aspect-ratio:1/1){.letter:not(.central){max-width:4.85%}.letter.central{max-width:5.2%}}
 </style><link rel="preload" as="image" href="images/foto-16.webp">
 <link rel="preload" as="image" href="images/foto-12.webp">
 <link rel="preload" as="image" href="images/foto-22.webp">
@@ -188,7 +205,7 @@ dialog.unwrapping #photo{animation:none}
  </div>
  <div class="hint">Zarflara ve hediye kutularına dokun.</div>
 </main>
-<dialog id="dialog" aria-labelledby="title">
+<dialog id="dialog" aria-label="Fotoğraf albümü">
  <button id="close" class="close" type="button" aria-label="Kapat">×</button>
  <h2 id="title"></h2><p id="quote" class="quote" hidden></p>
  <figure id="photo"><img id="picture" alt="Hatıra fotoğrafı"><figcaption id="caption" hidden></figcaption></figure>
@@ -200,24 +217,30 @@ dialog.unwrapping #photo{animation:none}
 // Fotoğraflar önceki sitedeki images/foto-01.webp ... dosyalarıdır.
 // 60 fotoğraf eklenirken aşağıdaki photos listelerini genişlet.
 // Kendi sözlerin text alanlarına; fotoğraf altı yazıları captions nesnesine eklenir.
-const letters=[{"title":"Kar altında","text":"","photos":[50,1,2,3,4,49],"x":47,"y":39,"tilt":-7},{"title":"Nehirden denize","text":"","photos":[9,8,5,6,7],"x":53,"y":44,"tilt":6},{"title":"Çiçeklerin arasında","text":"","photos":[11,31,33,36],"x":44.7,"y":52,"tilt":-5},{"title":"İlk dans","text":"","photos":[35,32,34,10],"x":55.8,"y":57,"tilt":7},{"title":"Şehir ışıkları","text":"","photos":[38,39,40,41,42,43],"x":42.8,"y":66,"tilt":-8},{"title":"Pembe bir sabah","text":"","photos":[44,45,46,47,48],"x":57,"y":70,"tilt":7}];
+const letters=[{"title":"Kar altında","text":"","photos":[50,1,2,3,4,49],"x":47,"y":39,"tilt":-7},{"title":"Nehirden denize","titleAt":2,"text":"","photos":[9,8,5,6,7],"x":53,"y":44,"tilt":6},{"title":"Çiçeklerin arasında","text":"","photos":[11,31,33,36],"x":44.7,"y":52,"tilt":-5},{"title":"İlk dans","text":"","photos":[35,32,34,10],"x":55.8,"y":57,"tilt":7},{"title":"Şehir ışıkları","text":"","photos":[38,39,40,41,42,43],"x":42.8,"y":66,"tilt":-8},{"title":"Pembe bir sabah","text":"","photos":[44,45,46,47,48],"x":57,"y":70,"tilt":7}];
 const gifts=[{"title":"Çimlerde bir gün","text":"","photos":[16,17,18,19,20,21],"x":28,"y":77.4,"w":9,"h":14.4},{"title":"Ay ışığında","text":"","photos":[12,13,14,15,30,29],"x":36.6,"y":82.4,"w":8,"h":13},{"title":"Sen ve ben","text":"","photos":[22,23,24,25],"x":55.4,"y":82,"w":8.8,"h":13.8},{"title":"Geceye kalan","text":"","photos":[26,27,28,37],"x":64.2,"y":77,"w":9,"h":15.3}];
 const captions={"8":"Minik Kurbağam","9":"Minik Kurbağam"};
 const scene=document.getElementById('scene'),dialog=document.getElementById('dialog'),picture=document.getElementById('picture'),photo=document.getElementById('photo');
 let current=null,index=0,lastFocus=null;
 const $=id=>document.getElementById(id);
-function openAlbum(item){if(dialog.open)return;lastFocus=document.activeElement;current=item;index=0;$('title').textContent=item.title;$('quote').textContent=item.text;$('quote').hidden=!item.text;dialog.showModal();renderPhoto();if(activeGift)photo.classList.remove('animate');$('close').focus();}
+function openAlbum(item){if(dialog.open)return;lastFocus=document.activeElement;current=item;index=0;$('quote').textContent=item.text;$('quote').hidden=!item.text;dialog.showModal();renderPhoto();if(activeGift)photo.classList.remove('animate');$('close').focus();}
 function renderPhoto(){
- const n=current.photos[index];photo.hidden=n==null;$('missing').hidden=n!=null;$('galleryControls').hidden=current.photos.length<=1;
+ const showTitle=current.titleAt==null||current.titleAt===index;
+ $('title').hidden=!showTitle;
+ $('title').textContent=showTitle?current.title:'';
+ dialog.setAttribute('aria-label',showTitle?current.title:'Fotoğraf albümü');
+ dialog.classList.toggle('no-heading',!showTitle);
+ const n=current.photos[index];photo.hidden=n==null;$('missing').hidden=n!=null||!!current.text;$('galleryControls').hidden=current.photos.length<=1;
  if(n!=null){picture.src='images/foto-'+String(n).padStart(2,'0')+'.webp';picture.alt='Hatıra fotoğrafı '+n;const c=captions[n]||'';$('caption').textContent=c;$('caption').hidden=!c;photo.classList.remove('animate');void photo.offsetWidth;photo.classList.add('animate')}
  $('count').textContent=(index+1)+' / '+current.photos.length;$('prev').disabled=index===0;$('next').disabled=index>=current.photos.length-1;
 }
-picture.addEventListener('error',()=>{photo.hidden=true;$('missing').hidden=false});
+picture.addEventListener('error',()=>{if(!current?.photos.length)return;photo.hidden=true;$('missing').hidden=false});
 function advance(delta){if(!current)return;const i=index+delta;if(i>=0&&i<current.photos.length){index=i;renderPhoto()}}
 $('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(activeGift)return;let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});dialog.addEventListener('close',()=>{lastFocus?.focus();current=null});
 document.addEventListener('keydown',e=>{if(!dialog.open)return;if(e.key==='ArrowRight')advance(1);if(e.key==='ArrowLeft')advance(-1)});
 let startTouch=0;photo.addEventListener('touchstart',e=>{startTouch=e.changedTouches[0].clientX},{passive:true});photo.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-startTouch;if(Math.abs(dx)>45)advance(dx<0?1:-1)},{passive:true});
-letters.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className='letter';b.setAttribute('aria-label','Mektup '+(i+1));b.style.cssText='--x:'+item.x+'%;--y:'+item.y+'%;--tilt:'+item.tilt+'deg;--delay:'+(-i*.7)+'s';b.innerHTML='<span class="hanger" aria-hidden="true"><span class="thread"></span><span class="paper"><span class="wax"></span></span></span>';b.onclick=()=>openAlbum(item);scene.append(b)});
+letters.push({title:"Yağmur’um",text:"Bu ağaca en sevdiğim anılarımızı astım. Ortasına da yeni yıl dileğimi bıraktım.\n\nSeneye bu zamanlar, birlikte çektiğimiz fotoğrafları asmaya bir ağaç yetmesin. ♡",photos:[],x:50,y:54,tilt:0});
+letters.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className=item.photos.length?'letter':'letter central';b.setAttribute('aria-label',item.photos.length?'Mektup '+(i+1):'Mektup 7 · Yağmur’um');b.style.cssText='--x:'+item.x+'%;--y:'+item.y+'%;--tilt:'+item.tilt+'deg;--delay:'+(-i*.7)+'s';b.innerHTML='<span class="hanger" aria-hidden="true"><span class="thread"></span><span class="paper"><span class="wax"></span></span></span>';b.onclick=()=>unwrap(item,b);scene.append(b)});
 document.addEventListener('keydown',e=>{if(e.key==='Tab')scene.classList.add('keyboard-nav')},true);
 document.addEventListener('pointerdown',()=>scene.classList.remove('keyboard-nav'),true);
 
@@ -240,10 +263,10 @@ function unwrap(item,b){
  const center=scene.getBoundingClientRect();
  const style=dialog.style;
  style.setProperty('--dx',(r.left+r.width/2-center.left-center.width/2)+'px');
- style.setProperty('--dy',(r.top+r.height*.13-center.top-center.height/2)+'px');
+ style.setProperty('--dy',(r.top+r.height*(item.tilt==null?.13:.62)-center.top-center.height/2)+'px');
  style.setProperty('--lift',r.height*.76+'px');
  style.setProperty('--small',Math.min(.37,r.width*.96/dialog.offsetWidth));
- finishTimer=setTimeout(finishGift,4260);
+ finishTimer=setTimeout(finishGift,5260);
 }
 dialog.addEventListener('close',()=>{finishGift();dialog.classList.remove('gift-album')});
 gifts.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className='gift';const lid=document.createElement('canvas');lid.setAttribute('aria-hidden','true');lids.push(lid);b.append(lid);b.setAttribute('aria-label','Hediye kutusu '+(i+1));b.style.cssText='--x:'+item.x+'%;--y:'+item.y+'%;--w:'+item.w+'%;--h:'+item.h+'%';b.style.setProperty('--side',i<2?-1:1);b.onclick=()=>unwrap(item,b);scene.append(b)});
