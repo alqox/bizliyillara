@@ -163,18 +163,18 @@ h2{font-size:clamp(30px,6vw,42px);font-weight:700;line-height:1.1}
  100%{transform:none}
 }
 dialog[open].gift-album:not(.unwrapping){animation:none}
-dialog[open].unwrapping{animation:fromGift 3.3s both;pointer-events:none}
-dialog.unwrapping::backdrop{animation:dimScene 3.3s both}
+dialog[open].unwrapping{animation:fromGift 4.2s both;pointer-events:none}
+dialog.unwrapping::backdrop{animation:dimScene 4.2s both}
 dialog.unwrapping #photo{animation:none}
-dialog.unwrapping > :not(#photo){animation:revealDetails 3.3s both}
-@keyframes revealDetails{0%,82%{opacity:0}100%{opacity:1}}
+dialog.unwrapping > :not(#photo){animation:revealDetails 4.2s both}
+@keyframes revealDetails{0%,86%{opacity:0}100%{opacity:1}}
 dialog[open].unwrapping{background:transparent;border-color:transparent;box-shadow:none}
-dialog[open].unwrapping::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,#fff5e2,#e7d0ad);z-index:-1;animation:revealDetails 3.3s both}
-@keyframes dimScene{0%,33%{background:transparent;backdrop-filter:none}100%{background:#030913d9;backdrop-filter:blur(8px)}}
+dialog[open].unwrapping::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,#fff5e2,#e7d0ad);z-index:-1;animation:revealDetails 4.2s both}
+@keyframes dimScene{0%,26%{background:transparent;backdrop-filter:none}100%{background:#030913d9;backdrop-filter:blur(8px)}}
 @keyframes fromGift{
- 0%,13%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.012);animation-timing-function:ease-out}
- 21%{opacity:1}
- 30%{transform:translate(var(--dx),calc(var(--dy) - var(--lift))) scale(var(--small)) rotate(-5deg);animation-timing-function:cubic-bezier(.36,.06,.25,1)}
+ 0%,10.2%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.012);animation-timing-function:ease-out}
+ 16.5%{opacity:1}
+ 23.6%{transform:translate(var(--dx),calc(var(--dy) - var(--lift))) scale(var(--small)) rotate(-5deg);animation-timing-function:cubic-bezier(.36,.06,.25,1)}
  100%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg)}
 }
 </style><link rel="preload" as="image" href="images/foto-16.webp">
@@ -247,7 +247,7 @@ function unwrap(item,b){
  style.setProperty('--dy',(r.top+r.height*.13-center.top-center.height/2)+'px');
  style.setProperty('--lift',r.height*.76+'px');
  style.setProperty('--small',Math.min(.37,r.width*.96/dialog.offsetWidth));
- finishTimer=setTimeout(finishGift,3360);
+ finishTimer=setTimeout(finishGift,4260);
 }
 dialog.addEventListener('close',()=>{finishGift();dialog.classList.remove('gift-album')});
 gifts.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className='gift';const lid=document.createElement('canvas');lid.setAttribute('aria-hidden','true');lids.push(lid);b.append(lid);b.setAttribute('aria-label','Hediye kutusu '+(i+1));b.style.cssText='--x:'+item.x+'%;--y:'+item.y+'%;--w:'+item.w+'%;--h:'+item.h+'%';b.style.setProperty('--side',i<2?-1:1);b.onclick=()=>unwrap(item,b);scene.append(b)});
