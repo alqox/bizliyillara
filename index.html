@@ -238,7 +238,7 @@ function advance(delta){if(!current)return;const i=index+delta;if(i>=0&&i<curren
 $('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(activeGift)return;let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});dialog.addEventListener('close',()=>{lastFocus?.focus();current=null});
 document.addEventListener('keydown',e=>{if(!dialog.open)return;if(e.key==='ArrowRight')advance(1);if(e.key==='ArrowLeft')advance(-1)});
 let startTouch=0;photo.addEventListener('touchstart',e=>{startTouch=e.changedTouches[0].clientX},{passive:true});photo.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-startTouch;if(Math.abs(dx)>45)advance(dx<0?1:-1)},{passive:true});
-letters.push({text:"Her sene biraz daha biz olalım. Nice bizli yıllara aşkım",photos:[],x:50,y:54,tilt:0});
+letters.push({text:"Nice bizli yıllara aşkım",photos:[],x:50,y:54,tilt:0});
 letters.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className=item.photos.length?'letter':'letter central';b.setAttribute('aria-label','Mektup '+(i+1));b.style.cssText='--x:'+item.x+'%;--y:'+item.y+'%;--tilt:'+item.tilt+'deg;--delay:'+(-i*.7)+'s';b.innerHTML='<span class="hanger" aria-hidden="true"><span class="thread"></span><span class="paper"><span class="wax"></span></span></span>';b.onclick=()=>unwrap(item,b);scene.append(b)});
 document.addEventListener('keydown',e=>{if(e.key==='Tab')scene.classList.add('keyboard-nav')},true);
 document.addEventListener('pointerdown',()=>scene.classList.remove('keyboard-nav'),true);
