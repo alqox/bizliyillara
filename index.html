@@ -234,7 +234,7 @@ function renderPhoto(){
  $('quote').textContent=summary?current.summary:current.text;
  $('quote').hidden=!$('quote').textContent;
  dialog.scrollTop=0;
- const showTitle=current.titleAt==null||current.titleAt===index;
+ const showTitle=current.titleAt==null||index>=current.titleAt;
  $('title').hidden=!showTitle;
  $('title').textContent=summary?'Yılımızın özeti':showTitle?current.title:'';
  dialog.setAttribute('aria-label',$('title').textContent||'Fotoğraf albümü');
