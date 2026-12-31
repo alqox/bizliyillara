@@ -153,8 +153,8 @@ h2{font-size:clamp(30px,6vw,42px);font-weight:700;line-height:1.1}
 .keyboard-nav .gift:focus-visible::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse,#ffe69a66,transparent 70%);pointer-events:none}
 
 .gift canvas{position:absolute;pointer-events:none;transform-origin:50% 68%}
-.gift.opening canvas{animation:unwrap 1.85s both}
-.gift.opening:before{content:"";position:absolute;inset:-50% -27% 33%;background:radial-gradient(ellipse,#fffadc 0%,#ffce62a6 22%,transparent 68%);animation:shine 1.75s both}
+.gift.opening canvas{animation:unwrap 1.35s both}
+.gift.opening:before{content:"";position:absolute;inset:-50% -27% 33%;background:radial-gradient(ellipse,#fffadc 0%,#ffce62a6 22%,transparent 68%);animation:shine 1.35s both}
 @keyframes shine{0%,12%,100%{opacity:0}35%,62%{opacity:1}}
 @keyframes unwrap{
  0%{transform:none}7%{transform:rotate(-4deg)}13%{transform:rotate(4deg)}
@@ -166,11 +166,11 @@ dialog[open].gift-album:not(.unwrapping){animation:none}
 dialog[open].unwrapping{animation:fromGift 4.2s both}
 dialog.unwrapping::backdrop{animation:dimScene 4.2s both}
 dialog.unwrapping #photo{animation:none}
-@keyframes dimScene{0%,26%{background:transparent;backdrop-filter:none}100%{background:#030913d9;backdrop-filter:blur(8px)}}
+@keyframes dimScene{0%,15%{background:transparent;backdrop-filter:none}100%{background:#030913d9;backdrop-filter:blur(8px)}}
 @keyframes fromGift{
- 0%,10.2%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.012);animation-timing-function:ease-out}
- 16.5%{opacity:1}
- 23.6%{transform:translate(var(--dx),calc(var(--dy) - var(--lift))) scale(var(--small)) rotate(-5deg);animation-timing-function:cubic-bezier(.36,.06,.25,1)}
+ 0%,7%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.012);animation-timing-function:ease-out}
+ 11%{opacity:1}
+ 15%{transform:translate(var(--dx),calc(var(--dy) - var(--lift))) scale(var(--small)) rotate(-5deg);animation-timing-function:cubic-bezier(.15,.61,.28,1)}
  100%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg)}
 }
 </style><link rel="preload" as="image" href="images/foto-16.webp">
