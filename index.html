@@ -151,6 +151,33 @@ h2{font-size:clamp(30px,6vw,42px);font-weight:700;line-height:1.1}
 .gallery-controls{font-size:21px}
 .wax{font-family:Georgia,serif}
 .keyboard-nav .gift:focus-visible::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse,#ffe69a66,transparent 70%);pointer-events:none}
+
+.gift canvas{position:absolute;pointer-events:none;transform-origin:50% 68%}
+.gift.opening canvas{animation:unwrap 1.45s both}
+.gift.opening:before{content:"";position:absolute;inset:-50% -27% 33%;background:radial-gradient(ellipse,#fffadc 0%,#ffce62a6 22%,transparent 68%);animation:shine 1.35s both}
+@keyframes shine{0%,12%,100%{opacity:0}35%,62%{opacity:1}}
+@keyframes unwrap{
+ 0%{transform:none}7%{transform:rotate(-4deg)}13%{transform:rotate(4deg)}
+ 32%{transform:translate(0,-100%) rotate(calc(9deg * var(--side)))}
+ 51%,78%{transform:translate(calc(70% * var(--side)),-134%) rotate(calc(35deg * var(--side)))}
+ 100%{transform:none}
+}
+dialog[open].gift-album:not(.unwrapping){animation:none}
+dialog[open].unwrapping{animation:fromGift 1.4s both;pointer-events:none}
+dialog.unwrapping::backdrop{animation:dimScene 1.4s both}
+dialog.unwrapping #photo{animation:none}
+dialog.unwrapping > :not(#photo){animation:revealDetails 1.4s both}
+@keyframes revealDetails{0%,67%{opacity:0}100%{opacity:1}}
+dialog[open].unwrapping{background:transparent;border-color:transparent;box-shadow:none}
+dialog[open].unwrapping::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,#fff5e2,#e7d0ad);z-index:-1;animation:revealDetails 1.4s both}
+@keyframes dimScene{0%,50%{background:transparent;backdrop-filter:none}100%{background:#030913d9;backdrop-filter:blur(8px)}}
+@keyframes fromGift{
+ 0%,28%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.01)}
+ 42%{opacity:1;transform:translate(var(--dx),calc(var(--dy) - var(--lift))) scale(var(--small)) rotate(-6deg)}
+ 50%{transform:translate(var(--dx),calc(var(--dy) - var(--lift))) scale(var(--small)) rotate(-4deg);animation-timing-function:cubic-bezier(.2,.65,.25,1)}
+ 92%{transform:translateY(-3px) scale(1.01)}
+ 100%{opacity:1;transform:none}
+}
 </style></head>
 <body>
 <main id="world" aria-label="Karlı yılbaşı gecesi">
@@ -180,27 +207,53 @@ const captions={"8":"Minik Kurbağam","9":"Minik Kurbağam"};
 const scene=document.getElementById('scene'),dialog=document.getElementById('dialog'),picture=document.getElementById('picture'),photo=document.getElementById('photo');
 let current=null,index=0,lastFocus=null;
 const $=id=>document.getElementById(id);
-function openAlbum(item){if(dialog.open)return;lastFocus=document.activeElement;current=item;index=0;$('title').textContent=item.title;$('quote').textContent=item.text;$('quote').hidden=!item.text;dialog.showModal();renderPhoto();$('close').focus();}
+function openAlbum(item){if(dialog.open)return;lastFocus=document.activeElement;current=item;index=0;$('title').textContent=item.title;$('quote').textContent=item.text;$('quote').hidden=!item.text;dialog.showModal();renderPhoto();if(activeGift)photo.classList.remove('animate');$('close').focus();}
 function renderPhoto(){
  const n=current.photos[index];photo.hidden=n==null;$('missing').hidden=n!=null;$('galleryControls').hidden=current.photos.length<=1;
  if(n!=null){picture.src='images/foto-'+String(n).padStart(2,'0')+'.webp';picture.alt='Hatıra fotoğrafı '+n;const c=captions[n]||'';$('caption').textContent=c;$('caption').hidden=!c;photo.classList.remove('animate');void photo.offsetWidth;photo.classList.add('animate')}
  $('count').textContent=(index+1)+' / '+current.photos.length;$('prev').disabled=index===0;$('next').disabled=index>=current.photos.length-1;
 }
 picture.addEventListener('error',()=>{photo.hidden=true;$('missing').hidden=false});
-function advance(delta){if(!current)return;const i=index+delta;if(i>=0&&i<current.photos.length){index=i;renderPhoto()}}
-$('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});dialog.addEventListener('close',()=>{lastFocus?.focus();current=null});
+function advance(delta){if(activeGift||!current)return;const i=index+delta;if(i>=0&&i<current.photos.length){index=i;renderPhoto()}}
+$('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(activeGift)return;let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});dialog.addEventListener('close',()=>{lastFocus?.focus();current=null});
 document.addEventListener('keydown',e=>{if(!dialog.open)return;if(e.key==='ArrowRight')advance(1);if(e.key==='ArrowLeft')advance(-1)});
 let startTouch=0;photo.addEventListener('touchstart',e=>{startTouch=e.changedTouches[0].clientX},{passive:true});photo.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-startTouch;if(Math.abs(dx)>45)advance(dx<0?1:-1)},{passive:true});
 letters.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className='letter';b.setAttribute('aria-label','Mektup '+(i+1));b.style.cssText='--x:'+item.x+'%;--y:'+item.y+'%;--tilt:'+item.tilt+'deg;--delay:'+(-i*.7)+'s';b.innerHTML='<span class="hanger" aria-hidden="true"><span class="thread"></span><span class="paper"><span class="wax"></span></span></span>';b.onclick=()=>openAlbum(item);scene.append(b)});
 document.addEventListener('keydown',e=>{if(e.key==='Tab')scene.classList.add('keyboard-nav')},true);
 document.addEventListener('pointerdown',()=>scene.classList.remove('keyboard-nav'),true);
-gifts.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className='gift';b.setAttribute('aria-label','Hediye kutusu '+(i+1));b.style.cssText='--x:'+item.x+'%;--y:'+item.y+'%;--w:'+item.w+'%;--h:'+item.h+'%';b.onclick=()=>openAlbum(item);scene.append(b)});
+
+const lids=[];
+let activeGift=null,finishTimer;
+function finishGift(){
+ clearTimeout(finishTimer);
+ activeGift?.classList.remove('opening');
+ activeGift=null;
+ dialog.classList.remove('unwrapping');
+}
+function unwrap(item,b){
+ if(dialog.open)return;
+ if(paused||reduced)return openAlbum(item);
+ const r=b.getBoundingClientRect();
+ activeGift=b;
+ b.classList.add('opening');
+ dialog.classList.add('unwrapping');dialog.classList.add('gift-album');
+ openAlbum(item);
+ const center=scene.getBoundingClientRect();
+ const style=dialog.style;
+ style.setProperty('--dx',(r.left+r.width/2-center.left-center.width/2)+'px');
+ style.setProperty('--dy',(r.top+r.height*.13-center.top-center.height/2)+'px');
+ style.setProperty('--lift',r.height*.76+'px');
+ style.setProperty('--small',Math.min(.37,r.width*.96/dialog.offsetWidth));
+ finishTimer=setTimeout(finishGift,1460);
+}
+dialog.addEventListener('close',()=>{finishGift();dialog.classList.remove('gift-album')});
+gifts.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className='gift';const lid=document.createElement('canvas');lid.setAttribute('aria-hidden','true');lids.push(lid);b.append(lid);b.setAttribute('aria-label','Hediye kutusu '+(i+1));b.style.cssText='--x:'+item.x+'%;--y:'+item.y+'%;--w:'+item.w+'%;--h:'+item.h+'%';b.style.setProperty('--side',i<2?-1:1);b.onclick=()=>unwrap(item,b);scene.append(b)});
 // The illustration is generated from paths and gradients. No raster or AI image is used.
 let seed=251225;
 function rnd(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
 const bulbs=Array.from({length:460},(_,i)=>{const u=rnd();return {y:.335+u*.478,radius:.013+.132*u,phase:rnd()*Math.PI*2,speed:.7+rnd()*2.4,color:['#ffda83','#fff0c5','#fd767e','#86d6ff','#d5bcff','#9ef2bd'][i%6]}});
 function paintScenery(){
- seed=251225;const c=$('scenery'),d=Math.min(devicePixelRatio||1,2);c.width=Math.round(W*d);c.height=Math.round(H*d);const g=c.getContext('2d');g.setTransform(c.width/1600,0,0,c.height/900,0,0);
+ seed=251225;const c=$('scenery'),d=Math.min(devicePixelRatio||1,2);c.width=Math.round(W*d);c.height=Math.round(H*d);let g=c.getContext('2d');g.setTransform(c.width/1600,0,0,c.height/900,0,0);
  const X=1600,Y=900;
  const rr=(a,b)=>a+(b-a)*rnd(),pick=a=>a[Math.floor(rnd()*a.length)];
  function grad(x1,y1,x2,y2,stops){let k=g.createLinearGradient(x1,y1,x2,y2);for(const [p,v] of stops)k.addColorStop(p,v);return k}
@@ -280,17 +333,26 @@ function paintScenery(){
  const st=[];for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?11:33;st.push([800+Math.cos(a)*r,252+Math.sin(a)*r])}poly(st,grad(775,224,828,280,[[0,'#fff8cd'],[.39,'#fbd77c'],[1,'#99601b']]),'#ffe7a9');
  for(let i=0;i<10;i++){poly([[800,252],st[i],st[(i+1)%10]],i%2?'#fff3c338':'#763f2055')}halo(800,252,17,'#fff5c398');
  // Textured present boxes: shaded paper, delicate metallic pattern, folded satin bows.
+ let order=0;
  function giftBox(x,y,w,h,c1,c2,ribbon){let dep=w*.18,top=h*.15,front=w-dep;soft(x+w*.52,y+h+6,w*.76,12,'#000d20a8');soft(x+w*.52,y+h+5,w*.51,4,'#020b1ab7');
  let face=[[x,y+top],[x+front,y+top],[x+front,y+h],[x,y+h]],side=[[x+front,y+top],[x+w,y],[x+w,y+h-top],[x+front,y+h]],lid=[[x,y+top],[x+dep,y],[x+w,y],[x+front,y+top]];
- poly(face,grad(x,y,x+front,y+h,[[0,c1],[.38,c1],[.93,c2],[1,c2]]));poly(side,grad(x+front,y,x+w,y+h,[[0,c2],[1,'#0b192a']]));poly(lid,grad(x,y,x+w,y+top,[[0,ribbon],[.13,c1],[1,c2]]));
+ poly(face,grad(x,y,x+front,y+h,[[0,c1],[.38,c1],[.93,c2],[1,c2]]));poly(side,grad(x+front,y,x+w,y+h,[[0,c2],[1,'#0b192a']]));poly(lid,'#361f20',ribbon,1);
  g.save();g.beginPath();g.moveTo(...face[0]);face.slice(1).forEach(p=>g.lineTo(...p));g.closePath();g.clip();
  for(let j=0;j<9;j++)for(let k=0;k<7;k++){let px=x+8+j*14,py=y+top+7+k*14+(j%2)*7;line(px-3,py,px+3,py,ribbon+'45',.65);line(px,py-3,px,py+3,ribbon+'45',.65);ellipse(px,py,.9,.9,ribbon+'55')}
  let rw=w*.125,mid=x+front*.47,ribGrad=grad(mid-rw/2,y,mid+rw/2,y,[[0,'#8c6737'],[.2,ribbon],[.52,'#fff1c2'],[1,ribbon]]);g.fillStyle=ribGrad;g.fillRect(mid-rw/2,y+top,rw,h-top);g.fillStyle=grad(x,y+h*.54,x,y+h*.54+rw*.6,[[0,'#f9e4a8'],[.55,ribbon],[1,'#8d693b']]);g.fillRect(x,y+h*.54,front,rw*.61);g.restore();
  poly([[x+front,y+h*.54],[x+w,y+h*.54-top],[x+w,y+h*.54-top+rw*.61],[x+front,y+h*.54+rw*.61]],ribbon+'cc');
+ const base=g,idx=order++,layer=lids[idx],box=gifts[idx];
+ layer.width=2*w;layer.height=Math.ceil(h*1.4);
+ layer.style.cssText='left:'+((x/16-box.x)*100/box.w)+'%;top:'+(((y-.3*h)/9-box.y)*100/box.h)+'%;width:'+(w/16*100/box.w)+'%;height:'+(h*.7/9*100/box.h)+'%';
+ g=layer.getContext('2d');g.setTransform(2,0,0,2,-2*x,-2*(y-.3*h));
+ poly(lid,grad(x,y,x+w,y+top,[[0,ribbon],[.13,c1],[1,c2]]));
+ poly([[x,y+top],[x+front,y+top],[x+front,y+top+h*.115],[x,y+top+h*.115]],grad(x,y,x+front,y,[[0,c1],[1,c2]]));
+ poly([[x+front,y+top],[x+w,y],[x+w,y+h*.115],[x+front,y+top+h*.115]],c2);
+ g.fillStyle=ribbon;g.fillRect(mid-rw/2,y+top,rw,h*.115);
  poly([[mid-rw/2,y+top],[mid-rw/2+dep,y],[mid+rw/2+dep,y],[mid+rw/2,y+top]],ribbon);line(x+1,y+top,x+front-1,y+top,'#fff2c265',1);line(x+front,y+top,x+front,y+h,'#dfb4a238',1);
  let bx=mid+dep*.45,by=y+top*.43;for(const sign of [-1,1]){g.beginPath();g.moveTo(bx,by);g.bezierCurveTo(bx+sign*w*.14,by-h*.12,bx+sign*w*.36,by-h*.34,bx+sign*w*.30,by-h*.12);g.bezierCurveTo(bx+sign*w*.25,by+h*.03,bx+sign*w*.06,by+h*.04,bx,by);g.fillStyle=grad(bx,by-h*.3,bx,by,[[0,'#fff2c7'],[.39,ribbon],[1,'#8a612e']]);g.fill();g.beginPath();g.moveTo(bx+sign*w*.025,by);g.bezierCurveTo(bx+sign*w*.14,by-h*.13,bx+sign*w*.29,by-h*.23,bx+sign*w*.25,by-h*.075);g.strokeStyle='#805b34a0';g.lineWidth=1.5;g.stroke();
  poly([[bx+sign*w*.02,by],[bx+sign*w*.15,by+h*.075],[bx+sign*w*.21,by+h*.27],[bx+sign*w*.14,by+h*.2],[bx+sign*w*.09,by+h*.28]],grad(bx,by,bx,by+h*.28,[[0,ribbon],[1,'#9a743e']]))}
- ellipse(bx,by,w*.048,h*.046,grad(bx,by-h*.04,bx,by+h*.04,[[0,'#fff0c5'],[1,'#97703d']]));
+ ellipse(bx,by,w*.048,h*.046,grad(bx,by-h*.04,bx,by+h*.04,[[0,'#fff0c5'],[1,'#97703d']]));g=base;
  }
  giftBox(448,716,144,104,'#a43c49','#58182a','#e8c17b');giftBox(586,756,128,101,'#315c8b','#132b51','#c7dce8');giftBox(886,754,140,105,'#28795c','#113d33','#ebd197');giftBox(1027,713,144,111,'#97334f','#501c39','#e8c27e');
 }
