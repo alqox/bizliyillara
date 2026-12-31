@@ -153,8 +153,8 @@ h2{font-size:clamp(30px,6vw,42px);font-weight:700;line-height:1.1}
 .keyboard-nav .gift:focus-visible::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse,#ffe69a66,transparent 70%);pointer-events:none}
 
 .gift canvas{position:absolute;pointer-events:none;transform-origin:50% 68%}
-.gift.opening canvas{animation:unwrap 1.45s both}
-.gift.opening:before{content:"";position:absolute;inset:-50% -27% 33%;background:radial-gradient(ellipse,#fffadc 0%,#ffce62a6 22%,transparent 68%);animation:shine 1.35s both}
+.gift.opening canvas{animation:unwrap 1.85s both}
+.gift.opening:before{content:"";position:absolute;inset:-50% -27% 33%;background:radial-gradient(ellipse,#fffadc 0%,#ffce62a6 22%,transparent 68%);animation:shine 1.75s both}
 @keyframes shine{0%,12%,100%{opacity:0}35%,62%{opacity:1}}
 @keyframes unwrap{
  0%{transform:none}7%{transform:rotate(-4deg)}13%{transform:rotate(4deg)}
@@ -163,22 +163,25 @@ h2{font-size:clamp(30px,6vw,42px);font-weight:700;line-height:1.1}
  100%{transform:none}
 }
 dialog[open].gift-album:not(.unwrapping){animation:none}
-dialog[open].unwrapping{animation:fromGift 1.4s both;pointer-events:none}
-dialog.unwrapping::backdrop{animation:dimScene 1.4s both}
+dialog[open].unwrapping{animation:fromGift 3.3s both;pointer-events:none}
+dialog.unwrapping::backdrop{animation:dimScene 3.3s both}
 dialog.unwrapping #photo{animation:none}
-dialog.unwrapping > :not(#photo){animation:revealDetails 1.4s both}
-@keyframes revealDetails{0%,67%{opacity:0}100%{opacity:1}}
+dialog.unwrapping > :not(#photo){animation:revealDetails 3.3s both}
+@keyframes revealDetails{0%,82%{opacity:0}100%{opacity:1}}
 dialog[open].unwrapping{background:transparent;border-color:transparent;box-shadow:none}
-dialog[open].unwrapping::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,#fff5e2,#e7d0ad);z-index:-1;animation:revealDetails 1.4s both}
-@keyframes dimScene{0%,50%{background:transparent;backdrop-filter:none}100%{background:#030913d9;backdrop-filter:blur(8px)}}
+dialog[open].unwrapping::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,#fff5e2,#e7d0ad);z-index:-1;animation:revealDetails 3.3s both}
+@keyframes dimScene{0%,33%{background:transparent;backdrop-filter:none}100%{background:#030913d9;backdrop-filter:blur(8px)}}
 @keyframes fromGift{
- 0%,28%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.01)}
- 42%{opacity:1;transform:translate(var(--dx),calc(var(--dy) - var(--lift))) scale(var(--small)) rotate(-6deg)}
- 50%{transform:translate(var(--dx),calc(var(--dy) - var(--lift))) scale(var(--small)) rotate(-4deg);animation-timing-function:cubic-bezier(.2,.65,.25,1)}
- 92%{transform:translateY(-3px) scale(1.01)}
- 100%{opacity:1;transform:none}
+ 0%,13%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.012);animation-timing-function:ease-out}
+ 21%{opacity:1}
+ 30%{transform:translate(var(--dx),calc(var(--dy) - var(--lift))) scale(var(--small)) rotate(-5deg);animation-timing-function:cubic-bezier(.36,.06,.25,1)}
+ 100%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg)}
 }
-</style></head>
+</style><link rel="preload" as="image" href="images/foto-16.webp">
+<link rel="preload" as="image" href="images/foto-12.webp">
+<link rel="preload" as="image" href="images/foto-22.webp">
+<link rel="preload" as="image" href="images/foto-26.webp">
+</head>
 <body>
 <main id="world" aria-label="Karlı yılbaşı gecesi">
  <div id="scene"><canvas id="scenery" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas></div>
@@ -244,7 +247,7 @@ function unwrap(item,b){
  style.setProperty('--dy',(r.top+r.height*.13-center.top-center.height/2)+'px');
  style.setProperty('--lift',r.height*.76+'px');
  style.setProperty('--small',Math.min(.37,r.width*.96/dialog.offsetWidth));
- finishTimer=setTimeout(finishGift,1460);
+ finishTimer=setTimeout(finishGift,3360);
 }
 dialog.addEventListener('close',()=>{finishGift();dialog.classList.remove('gift-album')});
 gifts.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className='gift';const lid=document.createElement('canvas');lid.setAttribute('aria-hidden','true');lids.push(lid);b.append(lid);b.setAttribute('aria-label','Hediye kutusu '+(i+1));b.style.cssText='--x:'+item.x+'%;--y:'+item.y+'%;--w:'+item.w+'%;--h:'+item.h+'%';b.style.setProperty('--side',i<2?-1:1);b.onclick=()=>unwrap(item,b);scene.append(b)});
