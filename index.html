@@ -28,7 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2p
 .wax{position:absolute;top:52%;left:50%;width:30%;aspect-ratio:1;border-radius:45% 53% 51% 45%;transform:translate(-50%,-50%);z-index:1;background:radial-gradient(circle at 30% 20%,#c16c72,#7d182b 70%);box-shadow:0 1px 4px #30121ab8;display:grid!important;place-items:center;font-size:10px;color:#f7b9aa}.wax:after{content:"♡"}
 .letter:hover .paper{filter:brightness(1.15)}@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 .gift{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:var(--h);z-index:5;background:transparent;border:0;padding:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
-.gift:hover,.gift:active,.gift:focus:not(:focus-visible){outline:none;background:transparent;box-shadow:none}
+.gift:hover,.gift:active,.gift:focus,.gift:focus-visible{outline:none;background:transparent;box-shadow:none}
 dialog{border:1px solid #e7c78c70;border-radius:13px;width:min(94vw,660px);max-height:92svh;overflow:auto;background:linear-gradient(135deg,#fff5e2,#e7d0ad);color:#5f302c;padding:28px 24px 22px;text-align:center;box-shadow:0 20px 80px #000b}
 dialog::backdrop{background:#030913d9;backdrop-filter:blur(8px)}
 dialog[open]{animation:rise .55s cubic-bezier(.2,.75,.2,1) forwards}@keyframes rise{from{opacity:0;transform:translateY(45px) scale(.88)}to{opacity:1;transform:none}}
@@ -150,6 +150,7 @@ h2{font-size:clamp(30px,6vw,42px);font-weight:700;line-height:1.1}
 #photo figcaption{font-size:clamp(26px,5vw,32px);font-weight:700;font-style:normal;line-height:1.1}
 .gallery-controls{font-size:21px}
 .wax{font-family:Georgia,serif}
+.keyboard-nav .gift:focus-visible::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse,#ffe69a66,transparent 70%);pointer-events:none}
 </style></head>
 <body>
 <main id="world" aria-label="Karlı yılbaşı gecesi">
@@ -191,6 +192,8 @@ $('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('close').on
 document.addEventListener('keydown',e=>{if(!dialog.open)return;if(e.key==='ArrowRight')advance(1);if(e.key==='ArrowLeft')advance(-1)});
 let startTouch=0;photo.addEventListener('touchstart',e=>{startTouch=e.changedTouches[0].clientX},{passive:true});photo.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-startTouch;if(Math.abs(dx)>45)advance(dx<0?1:-1)},{passive:true});
 letters.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className='letter';b.setAttribute('aria-label','Mektup '+(i+1));b.style.cssText='--x:'+item.x+'%;--y:'+item.y+'%;--tilt:'+item.tilt+'deg;--delay:'+(-i*.7)+'s';b.innerHTML='<span class="hanger" aria-hidden="true"><span class="thread"></span><span class="paper"><span class="wax"></span></span></span>';b.onclick=()=>openAlbum(item);scene.append(b)});
+document.addEventListener('keydown',e=>{if(e.key==='Tab')scene.classList.add('keyboard-nav')},true);
+document.addEventListener('pointerdown',()=>scene.classList.remove('keyboard-nav'),true);
 gifts.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className='gift';b.setAttribute('aria-label','Hediye kutusu '+(i+1));b.style.cssText='--x:'+item.x+'%;--y:'+item.y+'%;--w:'+item.w+'%;--h:'+item.h+'%';b.onclick=()=>openAlbum(item);scene.append(b)});
 // The illustration is generated from paths and gradients. No raster or AI image is used.
 let seed=251225;
