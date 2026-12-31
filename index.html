@@ -188,7 +188,7 @@ dialog.unwrapping #photo{animation:none}
 @keyframes mailLift{0%,100%{transform:rotate(var(--tilt))}25%,65%{transform:translateY(-8%) scale(1.12);filter:drop-shadow(0 0 9px #ffe89f)}}
 @keyframes flap{0%,100%{transform:perspective(120px) rotateX(0)}26%,70%{transform:perspective(120px) rotateX(175deg)}}
 @keyframes seal{0%,100%{opacity:1}12%,80%{opacity:0}}
-dialog:not(.note){padding-top:55px}dialog.note{width:min(94vw,920px)}dialog.note #quote{margin:0 35px 15px;line-height:1.15;font-size:clamp(26px,5vw,40px);font-weight:700;color:#8b2734}
+dialog:not(.note){padding-top:55px}dialog.note{width:min(94vw,920px)}dialog.note #quote{width:calc(100% - 70px);max-width:680px;margin:0 auto 15px;text-align:center;text-wrap:balance;line-height:1.15;font-size:clamp(26px,5vw,40px);font-weight:700;color:#8b2734}
 @media(max-aspect-ratio:1/1){.letter:not(.central){max-width:4.85%}.letter.central{max-width:5.2%}}
 .letter[aria-label="Mektup 1"] .thread:before{content:"";display:block;width:4px;height:4px;border:1px solid #f2cf8a;border-radius:50%;transform:translate(-2.5px,-2px);background:#9e702d}
 </style><link rel="preload" as="image" href="images/foto-16.webp">
@@ -238,7 +238,7 @@ function advance(delta){if(!current)return;const i=index+delta;if(i>=0&&i<curren
 $('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(activeGift)return;let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});dialog.addEventListener('close',()=>{lastFocus?.focus();current=null});
 document.addEventListener('keydown',e=>{if(!dialog.open)return;if(e.key==='ArrowRight')advance(1);if(e.key==='ArrowLeft')advance(-1)});
 let startTouch=0;photo.addEventListener('touchstart',e=>{startTouch=e.changedTouches[0].clientX},{passive:true});photo.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-startTouch;if(Math.abs(dx)>45)advance(dx<0?1:-1)},{passive:true});
-letters.push({text:"Nice bizli yıllara aşkım",photos:[7],x:50,y:54,tilt:0});
+letters.push({text:"Bu yılın en güzel anlarını seninle yaşadım nice mutlu bizli yıllara aşkım",photos:[7],x:50,y:54,tilt:0});
 letters.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className=item.text?'letter central':'letter';b.setAttribute('aria-label','Mektup '+(i+1));b.style.cssText='--x:'+item.x+'%;--y:'+item.y+'%;--tilt:'+item.tilt+'deg;--delay:'+(-i*.7)+'s';b.innerHTML='<span class="hanger" aria-hidden="true"><span class="thread"></span><span class="paper"><span class="wax"></span></span></span>';b.onclick=()=>unwrap(item,b);scene.append(b)});
 document.addEventListener('keydown',e=>{if(e.key==='Tab')scene.classList.add('keyboard-nav')},true);
 document.addEventListener('pointerdown',()=>scene.classList.remove('keyboard-nav'),true);
