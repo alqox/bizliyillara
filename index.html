@@ -188,11 +188,8 @@ dialog.unwrapping #photo{animation:none}
 @keyframes mailLift{0%,100%{transform:rotate(var(--tilt))}25%,65%{transform:translateY(-8%) scale(1.12);filter:drop-shadow(0 0 9px #ffe89f)}}
 @keyframes flap{0%,100%{transform:perspective(120px) rotateX(0)}26%,70%{transform:perspective(120px) rotateX(175deg)}}
 @keyframes seal{0%,100%{opacity:1}12%,80%{opacity:0}}
-dialog.no-heading{padding-top:55px}
+dialog:not(.note){padding-top:55px}dialog.note{width:min(88vw,470px)}dialog.note #quote{font-size:clamp(30px,6vw,42px);font-weight:700;color:#8b2734}
 @media(max-aspect-ratio:1/1){.letter:not(.central){max-width:4.85%}.letter.central{max-width:5.2%}}
-dialog.year #quote{font-size:clamp(20px,3svh,26px);line-height:1.18;margin:0 auto 14px;max-width:60ch}
-dialog.year h2{margin-bottom:10px}
-dialog.year #photo img{max-height:clamp(140px,calc(90svh - 375px),45svh)}
 .letter[aria-label="Mektup 1"] .thread:before{content:"";display:block;width:4px;height:4px;border:1px solid #f2cf8a;border-radius:50%;transform:translate(-2.5px,-2px);background:#9e702d}
 </style><link rel="preload" as="image" href="images/foto-16.webp">
 <link rel="preload" as="image" href="images/foto-12.webp">
@@ -211,7 +208,7 @@ dialog.year #photo img{max-height:clamp(140px,calc(90svh - 375px),45svh)}
 </main>
 <dialog id="dialog" aria-label="Fotoğraf albümü">
  <button id="close" class="close" type="button" aria-label="Kapat">×</button>
- <h2 id="title"></h2><p id="quote" class="quote" hidden></p>
+ <p id="quote" class="quote" hidden></p>
  <figure id="photo"><img id="picture" alt="Hatıra fotoğrafı"><figcaption id="caption" hidden></figcaption></figure>
  <p id="missing" hidden>Bu mektubun fotoğrafı henüz eklenmedi.</p>
  <div id="galleryControls" class="gallery-controls"><button id="prev" type="button" aria-label="Önceki fotoğraf">‹</button><span id="count"></span><button id="next" type="button" aria-label="Sonraki fotoğraf">›</button></div>
@@ -221,24 +218,17 @@ dialog.year #photo img{max-height:clamp(140px,calc(90svh - 375px),45svh)}
 // Fotoğraflar önceki sitedeki images/foto-01.webp ... dosyalarıdır.
 // 60 fotoğraf eklenirken aşağıdaki photos listelerini genişlet.
 // Kendi sözlerin text alanlarına; fotoğraf altı yazıları captions nesnesine eklenir.
-const letters=[{"title":"Kar altında","text":"","photos":[50,1,2,3,4,49],"x":48.15,"y":39,"tilt":-7},{"title":"Nehirden denize","titleAt":2,"text":"","photos":[9,8,5,6,7],"x":53,"y":44,"tilt":6},{"title":"Çiçeklerin arasında","text":"","photos":[11,31,33,36],"x":44.7,"y":52,"tilt":-5},{"title":"İlk dans","text":"","photos":[35,32,34,10],"x":55.8,"y":57,"tilt":7},{"title":"Şehir ışıkları","text":"","photos":[38,39,40,41,42,43],"x":42.8,"y":66,"tilt":-8},{"title":"Pembe bir sabah","summary":"İremim bu sene ne kadar çok aynı giyinmişiz ya ahahah. Bi de şu pembe takımlı fotolarda önce sen beni taşımışsın sonra ben seni. Hadi bu senelik ödeştik, yeni yılda sıra sende. Seni çok seviyorum minik kurbağam ♡","photos":[44,45,46,47,48],"x":57,"y":70,"tilt":7}];
-const gifts=[{"title":"Çimlerde bir gün","text":"","photos":[16,17,18,19,20,21],"x":28,"y":77.4,"w":9,"h":14.4},{"title":"Ay ışığında","text":"","photos":[12,13,14,15,30,29],"x":36.6,"y":82.4,"w":8,"h":13},{"title":"Sen ve ben","text":"","photos":[22,23,24,25],"x":55.4,"y":82,"w":8.8,"h":13.8},{"title":"Geceye kalan","text":"","photos":[26,27,28,37],"x":64.2,"y":77,"w":9,"h":15.3}];
+const letters=[{"text":"","photos":[50,1,2,3,4,49],"x":48.15,"y":39,"tilt":-7},{"text":"","photos":[9,8,5,6,7],"x":53,"y":44,"tilt":6},{"text":"","photos":[11,31,33,36],"x":44.7,"y":52,"tilt":-5},{"text":"","photos":[35,32,34,10],"x":55.8,"y":57,"tilt":7},{"text":"","photos":[38,39,40,41,42,43],"x":42.8,"y":66,"tilt":-8},{"photos":[44,45,46,47,48],"x":57,"y":70,"tilt":7,"text":""}];
+const gifts=[{"text":"","photos":[16,17,18,19,20,21],"x":28,"y":77.4,"w":9,"h":14.4},{"text":"","photos":[12,13,14,15,30,29],"x":36.6,"y":82.4,"w":8,"h":13},{"text":"","photos":[22,23,24,25],"x":55.4,"y":82,"w":8.8,"h":13.8},{"text":"","photos":[26,27,28,37],"x":64.2,"y":77,"w":9,"h":15.3}];
 const captions={"8":"Minik Kurbağam","9":"Minik Kurbağam"};
 const scene=document.getElementById('scene'),dialog=document.getElementById('dialog'),picture=document.getElementById('picture'),photo=document.getElementById('photo');
 let current=null,index=0,lastFocus=null;
 const $=id=>document.getElementById(id);
 function openAlbum(item){if(dialog.open)return;lastFocus=document.activeElement;current=item;index=0;$('quote').textContent=item.text;$('quote').hidden=!item.text;dialog.showModal();renderPhoto();if(activeGift)photo.classList.remove('animate');$('close').focus();}
 function renderPhoto(){
- const summary=current.summary&&index===0;
- dialog.classList.toggle('year',!!summary);
- $('quote').textContent=summary?current.summary:current.text;
- $('quote').hidden=!$('quote').textContent;
  dialog.scrollTop=0;
- const showTitle=current.titleAt==null||index>=current.titleAt;
- $('title').hidden=!showTitle;
- $('title').textContent=summary?'Yılımızın özeti':showTitle?current.title:'';
- dialog.setAttribute('aria-label',$('title').textContent||'Fotoğraf albümü');
- dialog.classList.toggle('no-heading',!showTitle);
+ dialog.setAttribute('aria-label',current.text||'Fotoğraf albümü');
+ dialog.classList.toggle('note',!!current.text);
  const n=current.photos[index];photo.hidden=n==null;$('missing').hidden=n!=null||!!current.text;$('galleryControls').hidden=current.photos.length<=1;
  if(n!=null){picture.src='images/foto-'+String(n).padStart(2,'0')+'.webp';picture.alt='Hatıra fotoğrafı '+n;const c=captions[n]||'';$('caption').textContent=c;$('caption').hidden=!c;photo.classList.remove('animate');void photo.offsetWidth;photo.classList.add('animate')}
  $('count').textContent=(index+1)+' / '+current.photos.length;$('prev').disabled=index===0;$('next').disabled=index>=current.photos.length-1;
@@ -248,8 +238,8 @@ function advance(delta){if(!current)return;const i=index+delta;if(i>=0&&i<curren
 $('prev').onclick=()=>advance(-1);$('next').onclick=()=>advance(1);$('close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(activeGift)return;let r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});dialog.addEventListener('close',()=>{lastFocus?.focus();current=null});
 document.addEventListener('keydown',e=>{if(!dialog.open)return;if(e.key==='ArrowRight')advance(1);if(e.key==='ArrowLeft')advance(-1)});
 let startTouch=0;photo.addEventListener('touchstart',e=>{startTouch=e.changedTouches[0].clientX},{passive:true});photo.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-startTouch;if(Math.abs(dx)>45)advance(dx<0?1:-1)},{passive:true});
-letters.push({title:"İremim",text:"Bu ağaca en sevdiğim anılarımızı astım. Ortasına da yeni yıl dileğimi bıraktım.\n\nSeneye bu zamanlar, birlikte çektiğimiz fotoğrafları asmaya bir ağaç yetmesin. ♡",photos:[],x:50,y:54,tilt:0});
-letters.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className=item.photos.length?'letter':'letter central';b.setAttribute('aria-label',item.photos.length?'Mektup '+(i+1):'Mektup 7 · İremim');b.style.cssText='--x:'+item.x+'%;--y:'+item.y+'%;--tilt:'+item.tilt+'deg;--delay:'+(-i*.7)+'s';b.innerHTML='<span class="hanger" aria-hidden="true"><span class="thread"></span><span class="paper"><span class="wax"></span></span></span>';b.onclick=()=>unwrap(item,b);scene.append(b)});
+letters.push({text:"Minik Kurbağam",photos:[],x:50,y:54,tilt:0});
+letters.forEach((item,i)=>{let b=document.createElement('button');b.type='button';b.className=item.photos.length?'letter':'letter central';b.setAttribute('aria-label','Mektup '+(i+1));b.style.cssText='--x:'+item.x+'%;--y:'+item.y+'%;--tilt:'+item.tilt+'deg;--delay:'+(-i*.7)+'s';b.innerHTML='<span class="hanger" aria-hidden="true"><span class="thread"></span><span class="paper"><span class="wax"></span></span></span>';b.onclick=()=>unwrap(item,b);scene.append(b)});
 document.addEventListener('keydown',e=>{if(e.key==='Tab')scene.classList.add('keyboard-nav')},true);
 document.addEventListener('pointerdown',()=>scene.classList.remove('keyboard-nav'),true);
 
